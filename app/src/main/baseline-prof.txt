@@ -1,0 +1,2 @@
+HSPLcom/stefanvasilescu/tvlauncher/**->**(**)**
+Lcom/stefanvasilescu/tvlauncher/**;
