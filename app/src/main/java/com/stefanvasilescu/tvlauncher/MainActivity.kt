@@ -89,12 +89,18 @@ class MainActivity : ComponentActivity(), Host {
 
     override fun onResume() {
         super.onResume()
+        HomeButtonService.rules.onOurs(inFront = true)
         if (ready) {
             // Fire OS can keep two instances, one opened as an app and one as Home. Stay in step.
             if (wasStopped) lifecycleScope.launch { state.restore(prefs.read()) }
             refreshFeeds()
         }
         wasStopped = false
+    }
+
+    override fun onPause() {
+        super.onPause()
+        HomeButtonService.rules.onOurs(inFront = false)
     }
 
     override fun onStop() {
@@ -184,7 +190,11 @@ class MainActivity : ComponentActivity(), Host {
 
     // ---- Host ----
 
-    override fun launch(app: AppEntry) = orToast(apps.launch(app), "${app.label} could not be opened")
+    override fun launch(app: AppEntry) {
+        if (app.pkg == HomeRules.AMAZON_HOME) HomeButtonService.rules.allowAmazon()
+        orToast(apps.launch(app), "${app.label} could not be opened")
+    }
+
     override fun info(app: AppEntry) = orToast(apps.info(app), "App info is not available")
     override fun uninstall(app: AppEntry) = orToast(apps.uninstall(app), "Uninstall is not available")
     override fun systemSettings() = orToast(apps.systemSettings(), "Settings could not be opened")
